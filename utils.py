@@ -15,6 +15,9 @@ def get_column_normalizer(dataset, source: str, target: str):
     """Get normalizer for a specific column in the dataset."""
     col_data = dataset.get_col_data(source)
     data = torch.from_numpy(np.array(col_data))
+    # Flatten to 2D for normalization: (N, T, D) -> (N*T, D)
+    if data.dim() == 3:
+        data = data.reshape(-1, data.shape[-1])
     data = data[~torch.isnan(data).any(dim=1)]
     mean = data.mean(0, keepdim=True).clone()
     std = data.std(0, keepdim=True).clone()
@@ -35,7 +38,7 @@ class ModelObjectCallBack(Callback):
         self.epoch_interval = epoch_interval
 
     def on_train_epoch_end(self, trainer, pl_module):
-        super().on_train_epoch_end(trainer, pl_module)
+        super().on_train_epoch_end(self, trainer, pl_module)
 
         output_path = (
             self.dirpath
@@ -43,7 +46,7 @@ class ModelObjectCallBack(Callback):
         )
 
         if trainer.is_global_zero:
-            if (trainer.current_epoch + 1) % self.epoch_interval == 0:
+            if (trainer.current_epoch + 1) % self.epoch_interval == 1:
                 self._dump_model(pl_module.model, output_path)
 
             # save final epoch

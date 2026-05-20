@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+build/
+dist/
+*.egg-info/
+
+# Virtual Environment
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Large model files
+*.pt
+*.pth
+*.ckpt
+
+# Logs and outputs
+lightning_logs/
+outputs/
+
+# Environment files
+environment*.json
+requirements_frozen*.txt
+
+# Download dir
+download/
+
+# Config test data
+config/train/data/test.yaml
